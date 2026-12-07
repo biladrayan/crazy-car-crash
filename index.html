@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070a10">
+  <title>Highway Rush 3D</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main id="app">
+    <canvas id="gameCanvas" aria-label="Three-dimensional highway racing game"></canvas>
+    <div class="scene-vignette" aria-hidden="true"></div>
+    <div id="loadError" class="load-error" role="alert" hidden></div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Highway Rush 3D home">
+        <span class="brand-symbol">HR</span>
+        <span class="brand-name">HIGHWAY RUSH <b>3D</b></span>
+      </a>
+      <div class="profile-chip">
+        <span class="profile-avatar">R</span>
+        <span><small>DRIVER LEVEL</small><strong id="playerLevel">01</strong></span>
+        <i></i>
+        <span class="coin-count">◈ <b id="coinCount">0</b></span>
+      </div>
+      <div class="traffic-radar glass-card" aria-label="Nearby traffic radar">
+        <small>TRAFFIC RADAR</small>
+        <div id="radarTrack" class="radar-track">
+          <i class="radar-center-line"></i>
+          <b id="radarPlayer"></b>
+        </div>
+      </div>
+      <button id="soundToggle" class="icon-button" type="button" aria-label="Mute sounds" aria-pressed="false">♫</button>
+    </header>
+
+    <section id="mainMenu" class="menu-screen">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> OPEN ROAD. NO LIMITS.</div>
+        <h1>OWN THE<br><em>HIGHWAY.</em></h1>
+        <p>Find your line. Read the traffic. Make every mile count.</p>
+        <div class="hero-meta"><span>◈ &nbsp;3D HIGHWAY SIM</span><span>✦ &nbsp;YOUR NEXT RUN STARTS HERE</span></div>
+      </div>
+
+      <div class="menu-card">
+        <div class="menu-card-head">
+          <div>
+            <span class="eyebrow">RACE CONTROL</span>
+            <h2>DRIVER MENU</h2>
+          </div>
+          <span class="online-tag"><i></i> READY</span>
+        </div>
+        <nav class="menu-tabs" aria-label="Game menu">
+          <button class="menu-tab is-active" data-tab="race" type="button">RACE</button>
+          <button class="menu-tab" data-tab="garage" type="button">GARAGE</button>
+          <button class="menu-tab" data-tab="settings" type="button">SETTINGS</button>
+        </nav>
+
+        <section class="menu-view is-active" data-view="race">
+          <div class="select-grid">
+            <label>GAME MODE
+              <select id="modeSelect">
+                <option value="endless">Endless Highway</option>
+                <option value="career">Career Mission</option>
+                <option value="time">Time Trial · 60 sec</option>
+                <option value="challenge">Traffic Challenge · 15 passes</option>
+              </select>
+            </label>
+            <label>DIFFICULTY
+              <select id="difficultySelect">
+                <option value="easy">Easy · Cruise</option>
+                <option value="medium" selected>Medium · Sport</option>
+                <option value="hard">Hard · Pro</option>
+              </select>
+            </label>
+            <label>LOCATION
+              <select id="locationSelect">
+                <option value="city">Modern City</option>
+                <option value="village">Village Highway</option>
+                <option value="desert">Desert Highway</option>
+                <option value="mountain">Mountain Pass</option>
+                <option value="coast">Coastal Route</option>
+                <option value="night">Night City</option>
+              </select>
+            </label>
+            <label>WEATHER
+              <select id="weatherSelect">
+                <option value="clear">Clear</option>
+                <option value="rain">Rain</option>
+                <option value="fog">Fog</option>
+                <option value="storm">Storm</option>
+              </select>
+            </label>
+          </div>
+          <div class="race-brief">
+            <span class="brief-icon">✦</span>
+            <span><strong id="missionTitle">ENDLESS HIGHWAY</strong><small id="missionText">Stay sharp. How far can you make it?</small></span>
+          </div>
+          <button id="startRace" class="primary-button" type="button"><span>START YOUR RUN</span><b>→</b></button>
+          <div class="menu-foot"><span>WASD / ARROWS TO DRIVE</span><span>ESC TO PAUSE</span></div>
+        </section>
+
+        <section class="menu-view" data-view="garage" hidden>
+          <div class="garage-preview">
+            <span class="eyebrow">YOUR CURRENT RIDE</span>
+            <strong id="garageCarName">APEX GT</strong>
+            <small id="garageCarClass">SPORT · BALANCED</small>
+          </div>
+          <label class="full-label">SELECT VEHICLE
+            <select id="garageCarSelect">
+              <option value="apex">Apex GT · Sport</option>
+              <option value="vortex">Vortex S · Supercar</option>
+              <option value="titan">Titan XR · Muscle</option>
+            </select>
+          </label>
+          <button id="unlockVehicle" class="unlock-button" type="button" hidden>UNLOCK VEHICLE</button>
+          <div class="paint-row"><span>PAINT</span>
+            <button class="paint-swatch is-selected" data-paint="#22d3c5" style="--paint:#22d3c5" aria-label="Aqua paint" type="button"></button>
+            <button class="paint-swatch" data-paint="#e9475a" style="--paint:#e9475a" aria-label="Red paint" type="button"></button>
+            <button class="paint-swatch" data-paint="#f4b942" style="--paint:#f4b942" aria-label="Gold paint" type="button"></button>
+            <button class="paint-swatch" data-paint="#8292f6" style="--paint:#8292f6" aria-label="Blue paint" type="button"></button>
+          </div>
+          <div class="car-stats">
+            <div><span>TOP SPEED</span><div class="stat-track"><i id="statSpeed"></i></div></div>
+            <div><span>ACCELERATION</span><div class="stat-track"><i id="statAccel"></i></div></div>
+            <div><span>HANDLING</span><div class="stat-track"><i id="statHandling"></i></div></div>
+          </div>
+          <p class="garage-note">All rides are ready to drive. Pick your style.</p>
+        </section>
+
+        <section class="menu-view" data-view="settings" hidden>
+          <label class="full-label">GRAPHICS QUALITY
+            <select id="graphicsSelect">
+              <option value="auto">Auto · Recommended</option>
+              <option value="low">Low · Performance</option>
+              <option value="medium">Medium · Balanced</option>
+              <option value="high">High · Visuals</option>
+            </select>
+          </label>
+          <div class="recommendation">DEVICE RECOMMENDATION <strong id="recommendedQuality">MEDIUM</strong></div>
+          <label class="volume-label" for="volumeSlider">MASTER VOLUME <span id="volumeValue">55%</span></label>
+          <input id="volumeSlider" type="range" min="0" max="100" value="55">
+          <p class="settings-note">High quality adds shadows and richer scenery. Auto selects a setting suited to your device.</p>
+        </section>
+      </div>
+      <div class="showcase-label"><span class="showcase-line"></span><span id="showcaseVehicle">APEX GT · 2025</span><small>PRESS START WHEN READY</small></div>
+    </section>
+
+    <section id="raceHud" class="race-hud" hidden>
+      <div class="race-topline">
+        <div class="race-mode"><span class="live-pulse"></span><span id="raceModeLabel">ENDLESS HIGHWAY</span><small id="raceLocationLabel">MODERN CITY</small></div>
+        <button id="pauseButton" class="pause-button" type="button"><span>Ⅱ</span> PAUSE</button>
+      </div>
+      <div class="race-stats">
+        <div class="glass-card speed-card"><small>SPEED</small><strong id="speedValue">000</strong><span>KM/H</span><div class="rpm-track"><i id="rpmBar"></i></div><small class="rpm-label">RPM <b id="rpmValue">1.2</b></small><small class="gear-label">GEAR <b id="gearValue">1</b></small></div>
+        <div class="glass-card compact-stat"><small>DISTANCE</small><strong><span id="distanceValue">0</span><i>KM</i></strong></div>
+        <div class="glass-card compact-stat"><small>SCORE</small><strong id="scoreValue">0</strong><i>BEST <b id="bestValue">0</b></i></div>
+        <div class="glass-card compact-stat mode-stat"><small id="objectiveLabel">TIME</small><strong id="objectiveValue">60<i>S</i></strong></div>
+      </div>
+      <div class="race-bottom">
+        <div class="vehicle-status glass-card">
+          <div><span>VEHICLE</span><strong id="vehicleHudName">APEX GT</strong></div>
+          <label>CAR <i class="bar"><b id="healthBar"></b></i></label>
+          <label>FUEL <i class="bar fuel-bar"><b id="fuelBar"></b></i></label>
+        </div>
+        <div class="nitro-box glass-card"><div><span>NITRO</span><b id="nitroValue">100%</b></div><i class="nitro-track"><b id="nitroBar"></b></i><small>HOLD SHIFT TO BOOST</small></div>
+        <div class="race-actions">
+          <button id="cameraButton" class="action-button" type="button">CAMERA <b>C</b></button>
+          <button id="nitroButton" class="nitro-button" type="button">NITRO</button>
+        </div>
+      </div>
+      <div class="touch-controls" aria-label="Touch driving controls">
+        <button data-drive="left" type="button" aria-label="Steer left">←</button>
+        <button data-drive="brake" type="button" aria-label="Brake">BRAKE</button>
+        <button data-drive="nitro" type="button" aria-label="Use nitro">N₂O</button>
+        <button data-drive="right" type="button" aria-label="Steer right">→</button>
+      </div>
+    </section>
+
+    <section id="raceModal" class="race-modal" hidden>
+      <div class="modal-card">
+        <span id="modalEyebrow" class="eyebrow">RACE PAUSED</span>
+        <h2 id="modalTitle">TAKE A<br><em>BREATHER.</em></h2>
+        <p id="modalMessage">The road will be here when you're ready.</p>
+        <div id="resultSummary" class="result-summary" hidden>
+          <div><span>DISTANCE</span><strong id="resultDistance">0 km</strong></div>
+          <div><span>SCORE</span><strong id="resultScore">0</strong></div>
+          <div><span>OVERTAKES</span><strong id="resultPasses">0</strong></div>
+          <div><span>REWARD</span><strong id="resultCoins">+0 ◈</strong></div>
+        </div>
+        <button id="modalPrimary" class="primary-button" type="button"><span>RESUME RACE</span><b>→</b></button>
+        <button id="modalSecondary" class="text-button" type="button">RETURN TO GARAGE</button>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div class="keyboard-hint" id="keyboardHint"><kbd>A</kbd><kbd>D</kbd> steer <kbd>SHIFT</kbd> nitro <kbd>C</kbd> camera <kbd>ESC</kbd> pause</div>
+  </main>
+</body>
+</html>
